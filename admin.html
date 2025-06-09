@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Адмін Панель</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #1a1a1a 0%, #0a0a0a 100%);
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+        }
+
+        .login-container, .admin-panel {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 40px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            width: 100%;
+            max-width: 1200px;
+            margin: 20px;
+        }
+
+        .login-container {
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .admin-panel {
+            display: none;
+        }
+
+        h1, h2 {
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: white;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.3s ease;
+            box-sizing: border-box;
+        }
+
+        button {
+            padding: 15px 40px;
+            background: #4CAF50;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            margin: 5px;
+        }
+
+        button:hover {
+            background: #45a049;
+        }
+
+        .error-message {
+            color: #ff4444;
+            margin-top: 10px;
+            font-size: 14px;
+            min-height: 20px;
+        }
+
+        .admin-tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .tab-button {
+            padding: 10px 20px;
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            opacity: 0.7;
+            transition: all 0.3s ease;
+        }
+
+        .tab-button.active {
+            opacity: 1;
+            border-bottom: 2px solid #4CAF50;
+        }
+
+        .tab-content {
+            display: none;
+            margin-top: 20px;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .codes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .code-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 10px;
+            position: relative;
+        }
+
+        .code-card .code {
+            font-family: monospace;
+            font-size: 24px;
+            color: #4CAF50;
+            margin-bottom: 10px;
+        }
+
+        .code-status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            margin-bottom: 10px;
+        }
+
+        .status-active {
+            background: #4CAF50;
+        }
+
+        .status-frozen {
+            background: #2196F3;
+        }
+
+        .status-used {
+            background: #FFC107;
+        }
+
+        .status-expired {
+            background: #f44336;
+        }
+
+        .code-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .code-actions button {
+            padding: 8px 15px;
+            font-size: 14px;
+            flex: 1;
+        }
+
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .results-table th,
+        .results-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .results-table th {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .filter-bar select {
+            max-width: 200px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            color: #4CAF50;
+            margin: 10px 0;
+        }
+
+        .chart-container {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            height: 300px;
+        }
+
+        .code-details-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .code-details-content {
+            background: rgba(30, 30, 30, 0.95);
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 800px;
+            position: relative;
+        }
+
+        .player-list {
+            margin-top: 20px;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .player-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+        }
+
+        .player-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .player-nickname {
+            color: #90caf9;
+            font-weight: bold;
+        }
+
+        .player-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .stat-item {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 8px;
+            border-radius: 4px;
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #888;
+        }
+
+        .stat-value {
+            font-size: 16px;
+            color: #4CAF50;
+            margin-top: 4px;
+        }
+
+        .code-stats {
+            background: rgba(76, 175, 80, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .code-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .leaderboard {
+            margin-top: 20px;
+        }
+
+        .leaderboard-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .leaderboard-table th,
+        .leaderboard-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .leaderboard-table th {
+            background: rgba(255, 255, 255, 0.05);
+            font-weight: normal;
+            color: #888;
+        }
+
+        .player-rank {
+            width: 40px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .rank-1 {
+            color: gold;
+        }
+
+        .rank-2 {
+            color: silver;
+        }
+
+        .rank-3 {
+            color: #cd7f32;
+        }
+
+        .generate-code-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .generate-code-content {
+            background: rgba(30, 30, 30, 0.95);
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .player-limit-input {
+            width: 100%;
+            padding: 15px;
+            margin: 20px 0;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            color: white;
+            font-size: 16px;
+            outline: none;
+        }
+
+        .generate-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .generate-buttons button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .confirm-generate {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .cancel-generate {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container" id="loginForm">
+        <h1>Вхід в Панель Адміністратора</h1>
+        <div class="input-group">
+            <input type="text" id="username" placeholder="Логін" autocomplete="username">
+        </div>
+        <div class="input-group">
+            <input type="password" id="password" placeholder="Пароль" autocomplete="current-password">
+        </div>
+        <div class="error-message" id="loginError"></div>
+        <button onclick="login()">Увійти</button>
+    </div>
+
+    <div class="admin-panel" id="adminPanel">
+        <div class="admin-tabs">
+            <button class="tab-button active" onclick="showTab('codes')">Коди доступу</button>
+            <button class="tab-button" onclick="showTab('results')">Результати</button>
+            <button class="tab-button" onclick="showTab('stats')">Статистика</button>
+            <button class="tab-button logout-tab" onclick="logout()">Вийти</button>
+        </div>
+
+        <div id="codesTab" class="tab-content active">
+            <div class="filter-bar">
+                <button onclick="showGenerateCode()">Згенерувати новий код</button>
+                <select id="statusFilter" onchange="filterCodes()">
+                    <option value="all">Всі статуси</option>
+                    <option value="active">Активні</option>
+                    <option value="frozen">Заморожені</option>
+                    <option value="used">Використані</option>
+                    <option value="expired">Прострочені</option>
+                </select>
+            </div>
+            <div class="codes-grid" id="codesList">
+                <!-- Коди будуть додаватися тут -->
+            </div>
+        </div>
+
+        <div id="resultsTab" class="tab-content">
+            <div class="filter-bar">
+                <select id="codeFilter">
+                    <option value="all">Всі коди</option>
+                </select>
+                <select id="dateFilter">
+                    <option value="all">Весь час</option>
+                    <option value="today">Сьогодні</option>
+                    <option value="week">Цей тиждень</option>
+                    <option value="month">Цей місяць</option>
+                </select>
+                <button onclick="exportResults()">Експорт</button>
+            </div>
+            <table class="results-table">
+                <thead>
+                    <tr>
+                        <th>Код</th>
+                        <th>Дата</th>
+                        <th>Очки</th>
+                        <th>Точність</th>
+                        <th>Час гри</th>
+                    </tr>
+                </thead>
+                <tbody id="resultsTableBody">
+                    <!-- Результати будуть додаватися тут -->
+                </tbody>
+            </table>
+        </div>
+
+        <div id="statsTab" class="tab-content">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Активні коди</h3>
+                    <div class="stat-value" id="activeCodesCount">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Всього ігор</h3>
+                    <div class="stat-value" id="totalGamesCount">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Середній рахунок</h3>
+                    <div class="stat-value" id="averageScore">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Середня точність</h3>
+                    <div class="stat-value" id="averageAccuracy">0%</div>
+                </div>
+            </div>
+            <div class="chart-container">
+                <div id="scoreChart"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальне вікно деталей коду -->
+    <div id="codeDetailsModal" class="code-details-modal">
+        <div class="code-details-content">
+            <button class="close-button" onclick="hideCodeDetails()">&times;</button>
+            <h2 class="modal-title">Деталі коду: <span id="detailsCodeId"></span></h2>
+            
+            <div class="code-stats">
+                <h3>Загальна статистика коду</h3>
+                <div class="code-stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-label">Активні гравці</div>
+                        <div class="stat-value" id="codeActivePlayers">0/0</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">Всього ігор</div>
+                        <div class="stat-value" id="codeTotalGames">0</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">Кращий рахунок</div>
+                        <div class="stat-value" id="codeBestScore">0</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">Середній рахунок</div>
+                        <div class="stat-value" id="codeAverageScore">0</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">Середня точність</div>
+                        <div class="stat-value" id="codeAverageAccuracy">0%</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="leaderboard">
+                <h3>Рейтинг гравців</h3>
+                <table class="leaderboard-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Нікнейм</th>
+                            <th>Кращий рахунок</th>
+                            <th>Середній рахунок</th>
+                            <th>Ігор зіграно</th>
+                            <th>Точність</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leaderboardTableBody">
+                        <!-- Рейтинг буде додано через JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="player-list" id="playerList">
+                <!-- Список гравців буде додано через JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальне вікно генерації коду -->
+    <div id="generateCodeModal" class="generate-code-modal">
+        <div class="generate-code-content">
+            <button class="close-button" onclick="hideGenerateCode()">&times;</button>
+            <h2 class="modal-title">Генерація нового коду</h2>
+            <input type="number" id="playerLimit" class="player-limit-input" 
+                   placeholder="Ліміт гравців (1-100)" min="1" max="100" value="5">
+            <input type="number" id="maxGamesPerPlayer" class="player-limit-input" 
+                   placeholder="Ігор на гравця (1-50)" min="1" max="50" value="3">
+            <input type="number" id="gameTime" class="player-limit-input" 
+                   placeholder="Час на гру (10-300 секунд)" min="10" max="300" value="20">
+            <div class="generate-buttons">
+                <button class="confirm-generate" onclick="confirmGenerateCode()">Згенерувати</button>
+                <button class="cancel-generate" onclick="hideGenerateCode()">Скасувати</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let generatedCodes = [];
+        let adminData = null;
+
+        fetch('/api/admins')
+            .then(response => response.json())
+            .then(data => {
+                adminData = data;
+            })
+            .catch(error => console.error('Помилка завантаження даних адміністратора:', error));
+
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-button').forEach(button => {
+                button.classList.remove('active');
+            });
+
+            document.getElementById(tabName + 'Tab').classList.add('active');
+            document.querySelector(`.tab-button[onclick="showTab('${tabName}')"]`).classList.add('active');
+
+            if (tabName === 'codes') {
+                loadCodes();
+            } else if (tabName === 'results') {
+                loadResults();
+            } else if (tabName === 'stats') {
+                loadStats();
+            }
+        }
+
+        function loadCodes() {
+            fetch('/api/codes')
+                .then(response => response.json())
+                .then(data => {
+                    generatedCodes = data.codes;
+                    updateCodesList();
+                })
+                .catch(error => console.error('Помилка завантаження кодів:', error));
+        }
+
+        function updateCodesList() {
+            const codesListElement = document.getElementById('codesList');
+            codesListElement.innerHTML = '';
+
+            const statusFilter = document.getElementById('statusFilter').value;
+
+            generatedCodes
+                .filter(code => statusFilter === 'all' || code.status === statusFilter)
+                .forEach(codeData => {
+                    const codeElement = document.createElement('div');
+                    codeElement.className = 'code-card';
+                    
+                    const created = new Date(codeData.created);
+                    
+                    codeElement.innerHTML = `
+                        <div class="code">${codeData.code}</div>
+                        <span class="code-status status-${codeData.status}">${getStatusText(codeData.status)}</span>
+                        <div>Створено: ${created.toLocaleString()}</div>
+                        <div>Гравців: ${codeData.players?.length || 0}/${codeData.maxPlayers || 0}</div>
+                        <div>Час гри: ${codeData.gameTime || 20} секунд</div>
+                        <div class="code-actions">
+                            <button onclick="showCodeDetails('${codeData.code}')" style="background: #2196F3">
+                                Деталі
+                            </button>
+                            ${getActionButtons(codeData)}
+                        </div>
+                    `;
+                    codesListElement.appendChild(codeElement);
+                });
+        }
+
+        function getStatusText(status) {
+            const statusTexts = {
+                'active': 'Активний',
+                'frozen': 'Заморожений',
+                'used': 'Використаний',
+                'expired': 'Прострочений'
+            };
+            return statusTexts[status] || status;
+        }
+
+        function getActionButtons(codeData) {
+            if (codeData.status === 'active') {
+                return `
+                    <button onclick="freezeCode('${codeData.code}')" style="background: #2196F3">Заморозити</button>
+                    <button onclick="deleteCode('${codeData.code}')" style="background: #f44336">Видалити</button>
+                `;
+            } else if (codeData.status === 'frozen') {
+                return `
+                    <button onclick="unfreezeCode('${codeData.code}')" style="background: #4CAF50">Розморозити</button>
+                    <button onclick="deleteCode('${codeData.code}')" style="background: #f44336">Видалити</button>
+                `;
+            } else {
+                return `
+                    <button onclick="deleteCode('${codeData.code}')" style="background: #f44336">Видалити</button>
+                `;
+            }
+        }
+
+        function generateCode() {
+            const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let code = '';
+            for (let i = 0; i < 6; i++) {
+                code += characters.charAt(Math.floor(Math.random() * characters.length));
+            }
+
+            const newCode = {
+                code: code,
+                created: new Date().toISOString(),
+                status: 'active',
+                used: false,
+                usedBy: null,
+                gameResults: [],
+                lastActive: new Date().toISOString()
+            };
+            
+            generatedCodes.unshift(newCode);
+            saveCodes();
+            updateCodesList();
+        }
+
+        function freezeCode(code) {
+            const codeData = generatedCodes.find(c => c.code === code);
+            if (codeData) {
+                codeData.status = 'frozen';
+                saveCodes();
+                updateCodesList();
+            }
+        }
+
+        function unfreezeCode(code) {
+            const codeData = generatedCodes.find(c => c.code === code);
+            if (codeData) {
+                codeData.status = 'active';
+                saveCodes();
+                updateCodesList();
+            }
+        }
+
+        function deleteCode(code) {
+            if (confirm('Ви впевнені, що хочете видалити цей код?')) {
+                generatedCodes = generatedCodes.filter(c => c.code !== code);
+                saveCodes();
+                updateCodesList();
+            }
+        }
+
+        function saveCodes() {
+            fetch('/api/codes', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ codes: generatedCodes })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (!data.success) {
+                    console.error('Помилка збереження кодів');
+                }
+            })
+            .catch(error => console.error('Помилка збереження кодів:', error));
+        }
+
+        function loadResults() {
+            const resultsTableBody = document.getElementById('resultsTableBody');
+            resultsTableBody.innerHTML = '';
+
+            const codeFilter = document.getElementById('codeFilter').value;
+            const dateFilter = document.getElementById('dateFilter').value;
+
+            generatedCodes.forEach(codeData => {
+                if (codeData.gameResults && codeData.gameResults.length > 0) {
+                    codeData.gameResults
+                        .filter(result => filterResult(result, codeFilter, dateFilter))
+                        .forEach(result => {
+                            const row = document.createElement('tr');
+                            row.innerHTML = `
+                                <td>${codeData.code}</td>
+                                <td>${new Date(result.date).toLocaleString()}</td>
+                                <td>${result.score}</td>
+                                <td>${result.accuracy}%</td>
+                                <td>${formatTime(result.playTime)}</td>
+                            `;
+                            resultsTableBody.appendChild(row);
+                        });
+                }
+            });
+        }
+
+        function filterResult(result, codeFilter, dateFilter) {
+            const resultDate = new Date(result.date);
+            const now = new Date();
+
+            if (dateFilter === 'today') {
+                return resultDate.toDateString() === now.toDateString();
+            } else if (dateFilter === 'week') {
+                const weekAgo = new Date(now.setDate(now.getDate() - 7));
+                return resultDate >= weekAgo;
+            } else if (dateFilter === 'month') {
+                const monthAgo = new Date(now.setMonth(now.getMonth() - 1));
+                return resultDate >= monthAgo;
+            }
+
+            return true;
+        }
+
+        function formatTime(seconds) {
+            const minutes = Math.floor(seconds / 60);
+            const remainingSeconds = seconds % 60;
+            return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`;
+        }
+
+        function exportResults() {
+            const results = [];
+            generatedCodes.forEach(codeData => {
+                if (codeData.gameResults) {
+                    codeData.gameResults.forEach(result => {
+                        results.push({
+                            code: codeData.code,
+                            date: new Date(result.date).toLocaleString(),
+                            score: result.score,
+                            accuracy: result.accuracy,
+                            playTime: formatTime(result.playTime)
+                        });
+                    });
+                }
+            });
+
+            const csv = convertToCSV(results);
+            downloadCSV(csv, 'game_results.csv');
+        }
+
+        function convertToCSV(arr) {
+            const array = [Object.keys(arr[0])].concat(arr);
+            return array.map(row => {
+                return Object.values(row).map(value => {
+                    return typeof value === 'string' ? `"${value}"` : value;
+                }).join(',');
+            }).join('\n');
+        }
+
+        function downloadCSV(csv, filename) {
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.setAttribute('download', filename);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function loadStats() {
+            let totalGames = 0;
+            let totalScore = 0;
+            let totalAccuracy = 0;
+            let activeCodes = 0;
+
+            generatedCodes.forEach(codeData => {
+                if (codeData.status === 'active') {
+                    activeCodes++;
+                }
+                if (codeData.gameResults) {
+                    totalGames += codeData.gameResults.length;
+                    codeData.gameResults.forEach(result => {
+                        totalScore += result.score;
+                        totalAccuracy += result.accuracy;
+                    });
+                }
+            });
+
+            document.getElementById('activeCodesCount').textContent = activeCodes;
+            document.getElementById('totalGamesCount').textContent = totalGames;
+            document.getElementById('averageScore').textContent = totalGames ? Math.round(totalScore / totalGames) : 0;
+            document.getElementById('averageAccuracy').textContent = totalGames ? Math.round(totalAccuracy / totalGames) + '%' : '0%';
+        }
+
+        function login() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const errorElement = document.getElementById('loginError');
+
+            if (!adminData) {
+                errorElement.textContent = 'Помилка завантаження даних адміністратора';
+                return;
+            }
+
+            const admin = adminData.admins.find(a => 
+                a.username === username && a.password === password
+            );
+
+            if (admin) {
+                document.getElementById('loginForm').style.display = 'none';
+                document.getElementById('adminPanel').style.display = 'block';
+                errorElement.textContent = '';
+                loadCodes();
+            } else {
+                errorElement.textContent = 'Невірний логін або пароль';
+            }
+        }
+
+        function logout() {
+            document.getElementById('loginForm').style.display = 'block';
+            document.getElementById('adminPanel').style.display = 'none';
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+        }
+
+        document.getElementById('password').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                login();
+            }
+        });
+
+        let currentCodeDetailsInterval;
+        
+        function showCodeDetails(code) {
+            const codeData = generatedCodes.find(c => c.code === code);
+            if (!codeData) return;
+
+            updateCodeDetails(codeData);
+            document.getElementById('codeDetailsModal').style.display = 'flex';
+
+            // Очищаємо попередній інтервал, якщо він існує
+            if (currentCodeDetailsInterval) {
+                clearInterval(currentCodeDetailsInterval);
+            }
+
+            // Оновлюємо дані кожні 2 секунди
+            currentCodeDetailsInterval = setInterval(() => {
+                fetch('/api/codes')
+                    .then(response => response.json())
+                    .then(data => {
+                        const updatedCodeData = data.codes.find(c => c.code === code);
+                        if (updatedCodeData) {
+                            updateCodeDetails(updatedCodeData);
+                        }
+                    })
+                    .catch(error => console.error('Error updating code details:', error));
+            }, 2000);
+        }
+
+                 function updateCodeDetails(codeData) {
+             document.getElementById('detailsCodeId').textContent = codeData.code;
+             document.getElementById('codeActivePlayers').textContent = 
+                 `${codeData.players?.length || 0}/${codeData.maxPlayers || 0}`;
+             document.getElementById('codeTotalGames').textContent = 
+                 codeData.codeStats?.totalGames || 0;
+             document.getElementById('codeBestScore').textContent = 
+                 codeData.codeStats?.bestScore || 0;
+             document.getElementById('codeAverageScore').textContent = 
+                 Math.round(codeData.codeStats?.averageScore || 0);
+             document.getElementById('codeAverageAccuracy').textContent = 
+                 `${Math.round(codeData.codeStats?.averageAccuracy || 0)}%`;
+
+             // Оновлюємо рейтинг
+             updateLeaderboard(codeData.players || []);
+
+             // Оновлюємо список гравців
+             updatePlayerList(codeData.players || []);
+         }
+
+        function updateLeaderboard(players) {
+            const tbody = document.getElementById('leaderboardTableBody');
+            tbody.innerHTML = '';
+
+            // Сортуємо гравців за кращим рахунком
+            const sortedPlayers = [...players].sort((a, b) => 
+                (b.stats?.bestScore || 0) - (a.stats?.bestScore || 0)
+            );
+
+            sortedPlayers.forEach((player, index) => {
+                const row = document.createElement('tr');
+                const rankClass = index < 3 ? `rank-${index + 1}` : '';
+                
+                row.innerHTML = `
+                    <td class="player-rank ${rankClass}">${index + 1}</td>
+                    <td>${player.nickname || 'Анонім'}</td>
+                    <td>${player.stats?.bestScore || 0}</td>
+                    <td>${Math.round(player.stats?.averageScore || 0)}</td>
+                    <td>${player.stats?.totalGames || 0}</td>
+                    <td>${Math.round(player.stats?.averageAccuracy || 0)}%</td>
+                `;
+                
+                tbody.appendChild(row);
+            });
+        }
+
+        function updatePlayerList(players) {
+            const playerList = document.getElementById('playerList');
+            playerList.innerHTML = '';
+
+            players.forEach(player => {
+                const playerElement = document.createElement('div');
+                playerElement.className = 'player-item';
+                
+                const lastActive = new Date(player.lastActive);
+                const joinDate = new Date(player.joinDate);
+                
+                let currentProgressHtml = '';
+                if (player.currentProgress && player.currentProgress.inProgress) {
+                    const timeSinceUpdate = Math.round((new Date() - new Date(player.currentProgress.lastUpdate)) / 1000);
+                    currentProgressHtml = `
+                        <div class="current-game" style="background: rgba(76, 175, 80, 0.1); padding: 15px; border-radius: 8px; margin: 10px 0;">
+                            <div style="color: #4CAF50; font-weight: bold; margin-bottom: 10px;">
+                                Зараз грає! (оновлено ${timeSinceUpdate} сек. тому)
+                            </div>
+                            <div class="player-stats" style="grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));">
+                                <div class="stat-item">
+                                    <div class="stat-label">Поточний рахунок</div>
+                                    <div class="stat-value">${player.currentProgress.score}</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-label">Точність</div>
+                                    <div class="stat-value">${player.currentProgress.accuracy}%</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-label">Залишилось часу</div>
+                                    <div class="stat-value">${player.currentProgress.timeLeft}с</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-label">Зібрано кристалів</div>
+                                    <div class="stat-value">${player.currentProgress.crystalsCollected}</div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                playerElement.innerHTML = `
+                    <div class="player-header">
+                        <span class="player-nickname">${player.nickname || 'Анонім'}</span>
+                        <span>Приєднався: ${joinDate.toLocaleString()}</span>
+                    </div>
+                    <div>Остання активність: ${lastActive.toLocaleString()}</div>
+                    ${currentProgressHtml}
+                    <div class="player-stats">
+                        <div class="stat-item">
+                            <div class="stat-label">Ігор зіграно</div>
+                            <div class="stat-value">${player.stats?.totalGames || 0}</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Кращий рахунок</div>
+                            <div class="stat-value">${player.stats?.bestScore || 0}</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Середній рахунок</div>
+                            <div class="stat-value">${Math.round(player.stats?.averageScore || 0)}</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Середня точність</div>
+                            <div class="stat-value">${Math.round(player.stats?.averageAccuracy || 0)}%</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Загальний час гри</div>
+                            <div class="stat-value">${formatTime(player.stats?.totalPlayTime || 0)}</div>
+                        </div>
+                    </div>
+                `;
+                
+                playerList.appendChild(playerElement);
+            });
+        }
+
+        function hideCodeDetails() {
+            document.getElementById('codeDetailsModal').style.display = 'none';
+        }
+
+        function showGenerateCode() {
+            document.getElementById('generateCodeModal').style.display = 'flex';
+        }
+
+        function hideGenerateCode() {
+            document.getElementById('generateCodeModal').style.display = 'none';
+        }
+
+        function confirmGenerateCode() {
+            const playerLimit = parseInt(document.getElementById('playerLimit').value);
+            const maxGamesPerPlayer = parseInt(document.getElementById('maxGamesPerPlayer').value);
+            const gameTime = parseInt(document.getElementById('gameTime').value);
+
+            if (isNaN(playerLimit) || playerLimit < 1 || playerLimit > 100) {
+                alert('Будь ласка, введіть коректний ліміт гравців (1-100)');
+                return;
+            }
+
+            if (isNaN(maxGamesPerPlayer) || maxGamesPerPlayer < 1 || maxGamesPerPlayer > 50) {
+                alert('Будь ласка, введіть коректну кількість ігор на гравця (1-50)');
+                return;
+            }
+
+            if (isNaN(gameTime) || gameTime < 10 || gameTime > 300) {
+                alert('Будь ласка, введіть коректний час гри (10-300 секунд)');
+                return;
+            }
+
+            const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let code = '';
+            for (let i = 0; i < 6; i++) {
+                code += characters.charAt(Math.floor(Math.random() * characters.length));
+            }
+
+            const newCode = {
+                code: code,
+                created: new Date().toISOString(),
+                status: 'active',
+                maxPlayers: playerLimit,
+                maxGamesPerPlayer: maxGamesPerPlayer,
+                gameTime: gameTime,
+                players: [],
+                codeStats: {
+                    activePlayers: 0,
+                    totalGames: 0,
+                    bestScore: 0,
+                    averageScore: 0,
+                    averageAccuracy: 0
+                }
+            };
+            
+            generatedCodes.unshift(newCode);
+            saveCodes();
+            updateCodesList();
+            hideGenerateCode();
+        }
+    </script>
+</body>
+</html> 

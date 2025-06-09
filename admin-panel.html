@@ -1,0 +1,200 @@
+        <div class="admin-section">
+            <h2>Керування навчанням</h2>
+            <div class="tutorial-controls">
+                <div class="search-user">
+                    <input type="text" id="userSearch" placeholder="Пошук користувача за нікнеймом" class="admin-input">
+                    <div id="searchResults" class="search-results"></div>
+                </div>
+                <div class="selected-users">
+                    <h3>Обрані користувачі</h3>
+                    <div id="selectedUsersList" class="selected-users-list"></div>
+                </div>
+                <button onclick="resetTutorialForSelected()" class="admin-button">
+                    <i class="fas fa-redo"></i> Скинути навчання для обраних користувачів
+                </button>
+            </div>
+        </div>
+
+        <style>
+            .tutorial-controls {
+                background: rgba(85, 239, 196, 0.1);
+                border-radius: 10px;
+                padding: 20px;
+                margin-top: 15px;
+            }
+
+            .search-user {
+                position: relative;
+                margin-bottom: 20px;
+            }
+
+            .admin-input {
+                width: 100%;
+                padding: 12px;
+                border: 1px solid rgba(85, 239, 196, 0.3);
+                border-radius: 8px;
+                background: rgba(0, 0, 0, 0.2);
+                color: white;
+                font-size: 14px;
+            }
+
+            .search-results {
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background: rgba(0, 0, 0, 0.9);
+                border: 1px solid rgba(85, 239, 196, 0.3);
+                border-radius: 8px;
+                max-height: 200px;
+                overflow-y: auto;
+                display: none;
+                z-index: 1000;
+            }
+
+            .search-result-item {
+                padding: 10px;
+                cursor: pointer;
+                transition: all 0.3s ease;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+
+            .search-result-item:hover {
+                background: rgba(85, 239, 196, 0.1);
+            }
+
+            .selected-users {
+                margin: 20px 0;
+            }
+
+            .selected-users h3 {
+                color: #55efc4;
+                margin-bottom: 10px;
+            }
+
+            .selected-users-list {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+
+            .selected-user-tag {
+                background: rgba(85, 239, 196, 0.2);
+                border: 1px solid rgba(85, 239, 196, 0.3);
+                border-radius: 15px;
+                padding: 5px 10px;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+
+            .remove-user {
+                cursor: pointer;
+                color: #ff7675;
+                transition: all 0.3s ease;
+            }
+
+            .remove-user:hover {
+                transform: scale(1.1);
+            }
+        </style>
+
+        <script>
+            // Масив обраних користувачів
+            let selectedUsers = [];
+
+            // Функція для пошуку користувачів
+            function searchUsers(query) {
+                fetch(`/api/users/search?q=${encodeURIComponent(query)}`)
+                    .then(response => response.json())
+                    .then(users => {
+                        const resultsDiv = document.getElementById('searchResults');
+                        resultsDiv.innerHTML = '';
+                        resultsDiv.style.display = users.length ? 'block' : 'none';
+
+                        users.forEach(user => {
+                            const userDiv = document.createElement('div');
+                            userDiv.className = 'search-result-item';
+                            userDiv.innerHTML = `
+                                <i class="fas fa-user"></i>
+                                <span>${user.nickname}</span>
+                            `;
+                            userDiv.onclick = () => addUserToSelected(user);
+                            resultsDiv.appendChild(userDiv);
+                        });
+                    });
+            }
+
+            // Додавання користувача до обраних
+            function addUserToSelected(user) {
+                if (!selectedUsers.find(u => u.id === user.id)) {
+                    selectedUsers.push(user);
+                    updateSelectedUsersList();
+                }
+                document.getElementById('searchResults').style.display = 'none';
+                document.getElementById('userSearch').value = '';
+            }
+
+            // Видалення користувача з обраних
+            function removeUserFromSelected(userId) {
+                selectedUsers = selectedUsers.filter(u => u.id !== userId);
+                updateSelectedUsersList();
+            }
+
+            // Оновлення списку обраних користувачів
+            function updateSelectedUsersList() {
+                const listDiv = document.getElementById('selectedUsersList');
+                listDiv.innerHTML = selectedUsers.map(user => `
+                    <div class="selected-user-tag">
+                        <i class="fas fa-user"></i>
+                        <span>${user.nickname}</span>
+                        <i class="fas fa-times remove-user" onclick="removeUserFromSelected('${user.id}')"></i>
+                    </div>
+                `).join('');
+            }
+
+            // Скидання навчання для обраних користувачів
+            function resetTutorialForSelected() {
+                if (selectedUsers.length === 0) {
+                    showNotification('Оберіть користувачів для скидання навчання', 'warning');
+                    return;
+                }
+
+                const userIds = selectedUsers.map(u => u.id);
+                fetch('/api/admin/reset-tutorial', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ userIds })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    showNotification('Навчання успішно скинуто для обраних користувачів', 'success');
+                    selectedUsers = [];
+                    updateSelectedUsersList();
+                })
+                .catch(error => {
+                    showNotification('Помилка при скиданні навчання', 'error');
+                });
+            }
+
+            // Додаємо обробник події для поля пошуку
+            document.getElementById('userSearch').addEventListener('input', (e) => {
+                const query = e.target.value.trim();
+                if (query.length >= 2) {
+                    searchUsers(query);
+                } else {
+                    document.getElementById('searchResults').style.display = 'none';
+                }
+            });
+
+            // Закриваємо результати пошуку при кліку поза ними
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('.search-user')) {
+                    document.getElementById('searchResults').style.display = 'none';
+                }
+            });
+        </script> 

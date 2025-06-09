@@ -1,0 +1,1569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Irys Crystal - Menu</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Righteous&display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: url('images/fongeaim.png') no-repeat center center fixed;
+            background-size: cover;
+            font-family: Arial, sans-serif;
+            color: rgb(255, 255, 255);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .menu-container {
+            width: calc(100vh * 9/16);
+            max-width: 100vw;
+            margin: 0 auto;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            box-sizing: border-box;
+            position: relative;
+            border-left: 1px solid rgba(255, 255, 255, 0.1);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Анімований фон з кольорами кристалів */
+        .menu-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(255, 118, 117, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(116, 185, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 50% 50%, rgba(85, 239, 196, 0.1) 0%, transparent 50%);
+            animation: backgroundShift 15s ease-in-out infinite alternate;
+            z-index: 0;
+        }
+
+        @keyframes backgroundShift {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.2) rotate(5deg);
+            }
+            100% {
+                transform: scale(1) rotate(0deg);
+            }
+        }
+
+        .game-title {
+            font-family: 'Righteous', cursive;
+            font-size: 48px;
+            color: #fff;
+            text-shadow: 0 0 10px rgba(0, 255, 255, 0.7),
+                         0 0 20px rgba(0, 255, 255, 0.5),
+                         0 0 30px rgba(0, 255, 255, 0.3);
+            margin-bottom: 30px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        @media (max-width: 768px) {
+            .game-title {
+                font-size: 36px;
+                margin-bottom: 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .game-title {
+                font-size: 28px;
+                margin-bottom: 15px;
+            }
+        }
+
+        .logo {
+            position: relative;
+            font-size: 48px;
+            margin-bottom: 60px;
+            text-align: center;
+            color: #21b6fc;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            text-shadow: 0 0 20px rgba(255, 234, 167, 0.5);
+            font-weight: bold;
+            animation: logoGlow 2s ease-in-out infinite alternate;
+            z-index: 1;
+        }
+
+        @keyframes logoGlow {
+            0% {
+                text-shadow: 0 0 20px rgba(255, 234, 167, 0.5);
+            }
+            100% {
+                text-shadow: 0 0 40px rgba(255, 234, 167, 0.8);
+            }
+        }
+
+        .menu-buttons {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            width: 80%;
+            max-width: 350px;
+            z-index: 1;
+        }
+
+        .menu-button {
+            padding: 20px 30px;
+            font-size: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            text-align: center;
+            text-decoration: none;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(5px);
+        }
+
+        .menu-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                90deg,
+                transparent,
+                rgba(255, 255, 255, 0.2),
+                transparent
+            );
+            transition: 0.5s;
+        }
+
+        .menu-button:hover {
+            transform: translateY(-5px);
+            border-color: #74b9ff;
+            box-shadow: 0 10px 20px rgba(116, 185, 255, 0.2);
+        }
+
+        .menu-button:hover::before {
+            left: 100%;
+        }
+
+        .menu-button.start {
+            background: linear-gradient(135deg, #55efc4, #74b9ff);
+            border: none;
+            font-weight: bold;
+            letter-spacing: 1px;
+            box-shadow: 0 5px 15px rgba(85, 239, 196, 0.3);
+        }
+
+        .menu-button.start:hover {
+            background: linear-gradient(135deg, #74b9ff, #a29bfe);
+            box-shadow: 0 5px 15px rgba(116, 185, 255, 0.3);
+        }
+
+        .menu-button.tutorial {
+            background: linear-gradient(135deg, #a29bfe, #74b9ff);
+            margin-top: 15px;
+        }
+
+        .menu-button.tutorial:hover {
+            background: linear-gradient(135deg, #a29bfe, #74b9ff);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(162, 155, 254, 0.4);
+        }
+
+        .menu-button.tutorial i {
+            font-size: 1.2em;
+            margin-right: 10px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            box-sizing: border-box;
+            overflow-y: auto;
+        }
+
+        .modal-content {
+            background: rgba(20, 20, 20, 0.95);
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 600px;
+            position: relative;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+            margin: auto;
+            box-sizing: border-box;
+        }
+
+        .rules-content {
+            color: #e0e0e0;
+            line-height: 1.6;
+        }
+
+        .rules-content h3 {
+            color: #4CAF50;
+            margin-top: 25px;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .rules-content ul {
+            margin: 10px 0;
+        }
+
+        .rules-content li {
+            margin: 8px 0;
+            opacity: 0.9;
+        }
+
+        .rules-content p {
+            margin: 10px 0;
+            opacity: 0.9;
+        }
+
+        .crystal-type {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            margin: 10px 0;
+        }
+
+        .crystal-icon {
+            font-size: 24px;
+        }
+
+        /* Стилі для вкладки "Автори" */
+        .credits-content {
+            color: #e0e0e0;
+            padding: 20px 0;
+        }
+
+        .developer-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            transition: transform 0.3s ease;
+        }
+
+        .developer-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .developer-avatar {
+            flex-shrink: 0;
+        }
+
+        .avatar-circle {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #55efc4, #74b9ff);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(85, 239, 196, 0.3);
+            overflow: hidden;
+            border: 3px solid rgba(85, 239, 196, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .developer-card:hover .avatar-circle {
+            border-color: rgba(85, 239, 196, 0.6);
+            box-shadow: 0 6px 20px rgba(85, 239, 196, 0.4);
+            transform: scale(1.05);
+        }
+
+        .avatar-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .developer-card:hover .avatar-image {
+            transform: scale(1.1);
+        }
+
+        .developer-info {
+            flex-grow: 1;
+        }
+
+        .developer-name {
+            font-size: 24px;
+            margin: 0 0 5px 0;
+            color: #4CAF50;
+        }
+
+        .developer-role {
+            color: #888;
+            margin: 0;
+            font-size: 16px;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .social-link {
+            color: #888;
+            transition: color 0.3s ease, transform 0.3s ease;
+        }
+
+        .social-link:hover {
+            color: #4CAF50;
+            transform: translateY(-2px);
+        }
+
+        .social-link.discord:hover {
+            color: #7289da;
+        }
+
+        .social-link.github:hover {
+            color: #fff;
+        }
+
+        .project-info {
+            margin-top: 30px;
+        }
+
+        .info-section {
+            margin-bottom: 25px;
+        }
+
+        .info-section h3 {
+            color: #4CAF50;
+            margin: 0 0 15px 0;
+            font-size: 20px;
+        }
+
+        .info-section p {
+            line-height: 1.6;
+            margin: 0;
+            color: #ccc;
+        }
+
+        .tech-stack {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .tech-tag {
+            background: rgba(76, 175, 80, 0.1);
+            color: #4CAF50;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .tech-tag:hover {
+            background: rgba(76, 175, 80, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .version-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .version-number {
+            background: rgba(76, 175, 80, 0.1);
+            color: #4CAF50;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-family: monospace;
+            font-size: 16px;
+        }
+
+        .version-date {
+            color: #888;
+            font-size: 14px;
+        }
+
+        .copyright {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+            color: #888;
+            font-size: 14px;
+        }
+
+        .close-button {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 5px;
+            line-height: 1;
+        }
+
+        .modal-title {
+            font-size: 24px;
+            margin-bottom: 20px;
+            color: #4CAF50;
+        }
+
+        .settings-option {
+            margin-bottom: 20px;
+        }
+
+        .settings-option label {
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .settings-option select,
+        .settings-option input[type="range"] {
+            width: 100%;
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+            color: white;
+        }
+
+        .user-info {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(20, 20, 20, 0.8);
+            padding: 15px 25px;
+            border-radius: 25px;
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            z-index: 10;
+            transition: all 0.3s ease;
+        }
+
+        .user-info:hover {
+            transform: translateX(-50%) translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+            border-color: rgba(76, 175, 80, 0.3);
+        }
+
+        .user-info .code {
+            color: #4CAF50;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            font-size: 18px;
+            text-shadow: 0 0 15px rgba(76, 175, 80, 0.4);
+            letter-spacing: 1px;
+            padding: 5px 10px;
+            background: rgba(76, 175, 80, 0.1);
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .user-info:hover .code {
+            text-shadow: 0 0 20px rgba(76, 175, 80, 0.6);
+            background: rgba(76, 175, 80, 0.15);
+        }
+
+        .user-info #userNickname {
+            color: #90caf9;
+            font-weight: 600;
+            font-size: 16px;
+            text-shadow: 0 0 10px rgba(144, 202, 249, 0.3);
+            padding: 5px 12px;
+            background: rgba(144, 202, 249, 0.1);
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .user-info:hover #userNickname {
+            text-shadow: 0 0 15px rgba(144, 202, 249, 0.4);
+            background: rgba(144, 202, 249, 0.15);
+        }
+
+        .user-info button {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #f44336, #d32f2f);
+            border: none;
+            border-radius: 15px;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(244, 67, 54, 0.3);
+        }
+
+        .user-info button:hover {
+            background: linear-gradient(135deg, #d32f2f, #b71c1c);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(244, 67, 54, 0.4);
+        }
+
+        .user-info button:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 10px rgba(244, 67, 54, 0.3);
+        }
+
+        .nickname-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .nickname-content {
+            background: rgba(20, 20, 20, 0.95);
+            border-radius: 15px;
+            padding: 30px;
+            width: 90%;
+            max-width: 400px;
+            position: relative;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+            text-align: center;
+        }
+
+        .nickname-input {
+            width: 100%;
+            padding: 12px;
+            margin: 20px 0;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .nickname-input:focus {
+            outline: none;
+            border-color: #4CAF50;
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 10px rgba(76, 175, 80, 0.2);
+        }
+
+        .nickname-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .save-nickname {
+            flex: 1;
+            padding: 12px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .save-nickname:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+        }
+
+        .skip-nickname {
+            flex: 1;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .skip-nickname:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 480px) {
+            .nickname-content {
+                width: 95%;
+                padding: 20px;
+            }
+
+            .nickname-input {
+                padding: 10px;
+                font-size: 14px;
+            }
+
+            .nickname-buttons {
+                flex-direction: column;
+            }
+
+            .save-nickname,
+            .skip-nickname {
+                width: 100%;
+                padding: 10px;
+                font-size: 14px;
+            }
+        }
+
+        @media (max-aspect-ratio: 9/16) {
+            .menu-container {
+                width: 100vw;
+                height: calc(100vw * 16/9);
+            }
+        }
+
+        /* Стилі для навчального режиму */
+        .tutorial-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .tutorial-modal .modal-content {
+            background: rgba(20, 20, 20, 0.95);
+            border-radius: 15px;
+            padding: 30px;
+            width: 90%;
+            max-width: 800px;
+            position: relative;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+            margin: auto;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .tutorial-steps {
+            position: relative;
+            width: 100%;
+        }
+
+        .tutorial-step {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .tutorial-step.active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .tutorial-title {
+            color: #4CAF50;
+            font-size: 28px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .tutorial-description {
+            color: #e0e0e0;
+            font-size: 18px;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .tutorial-navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 30px;
+            padding: 0 20px;
+            gap: 20px;
+        }
+
+        .tutorial-button {
+            background: rgba(76, 175, 80, 0.1);
+            color: #4CAF50;
+            border: 1px solid rgba(76, 175, 80, 0.3);
+            padding: 12px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            min-width: 120px;
+            justify-content: center;
+        }
+
+        .tutorial-button:hover {
+            background: rgba(76, 175, 80, 0.2);
+            border-color: rgba(76, 175, 80, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .tutorial-skip {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 118, 117, 0.1);
+            color: #ff7675;
+            border: 1px solid rgba(255, 118, 117, 0.3);
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            z-index: 10;
+        }
+
+        .tutorial-progress {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 20px;
+        }
+
+        .progress-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .progress-dot.active {
+            background: #55efc4;
+            transform: scale(1.2);
+        }
+
+        .crystal-demo {
+            position: relative;
+            width: 100%;
+            height: 200px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .demo-crystal {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            animation: fallDemo 3s linear infinite;
+        }
+
+        .demo-crystal.fast {
+            animation-duration: 1.5s;
+            filter: brightness(1.5) saturate(1.5);
+            transform: scale(0.85);
+        }
+
+        @keyframes fallDemo {
+            from { top: -40px; }
+            to { top: 200px; }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+                overflow-x: hidden;
+            }
+
+            .menu-container {
+                width: 100%;
+                height: 100vh;
+                padding: 20px 15px;
+            }
+
+            .logo {
+                font-size: 32px;
+                margin: 20px 0 30px 0;
+            }
+
+            .menu-buttons {
+                gap: 15px;
+            }
+
+            .menu-button {
+                padding: 12px 20px;
+                font-size: 16px;
+            }
+
+            .user-info {
+                right: 10px;
+                padding: 8px 15px;
+                font-size: 14px;
+            }
+
+            .modal-content {
+                width: 95%;
+                padding: 20px;
+                margin: 10px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .menu-container {
+                padding: 15px 10px;
+            }
+
+            .logo {
+                font-size: 28px;
+                margin: 15px 0 25px 0;
+            }
+
+            .menu-button {
+                padding: 10px 15px;
+                font-size: 14px;
+            }
+
+            .user-info {
+                width: calc(100% - 20px);
+                flex-direction: column;
+                gap: 10px;
+                text-align: center;
+            }
+
+            .modal-content {
+                padding: 15px;
+                max-height: 90vh;
+                overflow-y: auto;
+            }
+
+            .tutorial-title {
+                font-size: 20px;
+            }
+
+            .tutorial-description {
+                font-size: 14px;
+            }
+
+            .tutorial-navigation {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .tutorial-button {
+                width: 100%;
+            }
+        }
+
+        /* Стилі для ландшафтної орієнтації на мобільних */
+        @media (max-height: 480px) and (orientation: landscape) {
+            .menu-container {
+                height: auto;
+                min-height: 100vh;
+                padding: 10px;
+            }
+
+            .logo {
+                font-size: 24px;
+                margin: 10px 0 20px 0;
+            }
+
+            .menu-buttons {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+            }
+
+            .modal-content {
+                max-height: 80vh;
+            }
+        }
+
+        /* Безпечна зона для нових iPhone */
+        @supports (padding: max(0px)) {
+            @media (max-width: 768px) {
+                body {
+                    padding-left: max(10px, env(safe-area-inset-left));
+                    padding-right: max(10px, env(safe-area-inset-right));
+                    padding-top: max(10px, env(safe-area-inset-top));
+                    padding-bottom: max(10px, env(safe-area-inset-bottom));
+                }
+            }
+        }
+
+        /* Виправлення для iOS */
+        @supports (-webkit-touch-callout: none) {
+            .menu-container {
+                min-height: -webkit-fill-available;
+            }
+        }
+
+        /* Стилі для модального вікна навчання на мобільних */
+        @media (max-width: 768px) {
+            .tutorial-modal {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                display: none;
+                justify-content: center;
+                align-items: center;
+                background: rgba(0, 0, 0, 0.85);
+                z-index: 9999;
+                overflow: hidden;
+            }
+
+            .tutorial-modal .modal-content {
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                width: 90%;
+                max-width: 400px;
+                max-height: 90vh;
+                overflow-y: auto;
+                background: rgba(20, 20, 20, 0.95);
+                border-radius: 15px;
+                padding: 20px;
+                margin: 0;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .tutorial-steps {
+                position: relative;
+                width: 100%;
+                overflow: hidden;
+            }
+
+            .tutorial-step {
+                padding: 15px 10px;
+            }
+
+            .tutorial-navigation {
+                position: sticky;
+                bottom: 0;
+                background: rgba(20, 20, 20, 0.95);
+                padding: 15px 0 0 0;
+                margin: 0 -10px -10px -10px;
+                border-top: 1px solid rgba(255, 255, 255, 0.1);
+            }
+
+            .tutorial-button {
+                min-width: 100px;
+                padding: 10px 15px;
+            }
+
+            .tutorial-skip {
+                position: fixed;
+                top: 10px;
+                right: 10px;
+            }
+
+            body.tutorial-open {
+                overflow: hidden;
+                position: fixed;
+                width: 100%;
+                height: 100%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .tutorial-modal .modal-content {
+                width: 95%;
+                padding: 15px;
+            }
+
+            .tutorial-title {
+                font-size: 20px;
+                margin-bottom: 15px;
+            }
+
+            .tutorial-description {
+                font-size: 14px;
+                line-height: 1.4;
+            }
+
+            .tutorial-navigation {
+                padding: 10px 0 0 0;
+            }
+
+            .tutorial-button {
+                padding: 8px 12px;
+                font-size: 14px;
+            }
+
+            .crystal-demo {
+                height: 150px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="menu-container">
+        <div class="game-title">Irys Crystal</div>
+        <div class="menu-buttons">
+            <button class="menu-button start" onclick="startGame()">
+                <i class="fas fa-play"></i>
+                <span>Почати гру</span>
+            </button>
+            <button class="menu-button tutorial" onclick="showTutorial()">
+                <i class="fas fa-graduation-cap"></i>
+                <span>Навчання</span>
+            </button>
+            <button class="menu-button" onclick="showModal('rules')">
+                <i class="fas fa-book"></i>
+                <span>Правила гри</span>
+            </button>
+            <button class="menu-button" onclick="showModal('credits')">
+                <i class="fas fa-users"></i>
+                <span>Автори</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Модальне вікно для правил -->
+    <div id="rulesModal" class="modal">
+        <div class="modal-content">
+            <button class="close-button" onclick="hideModal('rules')">&times;</button>
+            <h2 class="modal-title">Правила гри</h2>
+            <div class="rules-content">
+                <h3>🎯 Мета гри</h3>
+                <p>Тренування точності та швидкості реакції шляхом збирання кристалів, що падають.</p>
+
+                <h3>💎 Типи кристалів</h3>
+                <ul style="list-style: none; padding-left: 0;">
+                    <li style="margin: 10px 0;">
+                        <span style="color: #74b9ff;">⚡ Швидкі кристали</span>
+                        <ul style="list-style: none; padding-left: 20px;">
+                            <li>• Падають швидше (1.5 секунди)</li>
+                            <li>• Мають яскравіше світіння</li>
+                            <li>• З'являються з шансом 30%</li>
+                        </ul>
+                    </li>
+                    <li style="margin: 10px 0;">
+                        <span style="color: #a29bfe;">🌟 Звичайні кристали</span>
+                        <ul style="list-style: none; padding-left: 20px;">
+                            <li>• Падають повільніше (3 секунди)</li>
+                            <li>• Мають ефект погойдування</li>
+                        </ul>
+                    </li>
+                </ul>
+
+                <h3>📊 Система очок</h3>
+                <ul style="list-style: none; padding-left: 0;">
+                    <li>• Кожен зібраний кристал: +100 очок</li>
+                    <li>• Пропущений кристал: знижує точність</li>
+                </ul>
+
+                <h3>⚠️ Умови завершення</h3>
+                <ul style="list-style: none; padding-left: 0;">
+                    <li>• Закінчення відведеного часу</li>
+                    <li>• Досягнення ліміту пропущених кристалів (10)</li>
+                </ul>
+
+                <h3>💡 Поради</h3>
+                <ul style="list-style: none; padding-left: 0;">
+                    <li>• Слідкуйте за швидкими кристалами - вони яскравіші</li>
+                    <li>• Концентруйтеся на точності, а не тільки на швидкості</li>
+                    <li>• Спостерігайте за таймером та кількістю пропущених кристалів</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальне вікно для налаштувань -->
+    <div id="settingsModal" class="modal">
+        <div class="modal-content">
+            <button class="close-button" onclick="hideModal('settings')">&times;</button>
+            <h2 class="modal-title">Налаштування</h2>
+            <div class="settings-content">
+                <div class="settings-option">
+                    <label for="difficulty">Складність:</label>
+                    <select id="difficulty">
+                        <option value="easy">Легка</option>
+                        <option value="medium" selected>Середня</option>
+                        <option value="hard">Складна</option>
+                    </select>
+                </div>
+                <div class="settings-option">
+                    <label for="sound">Гучність звуку:</label>
+                    <input type="range" id="sound" min="0" max="100" value="50">
+                </div>
+                <div class="settings-option">
+                    <label for="sensitivity">Чутливість:</label>
+                    <input type="range" id="sensitivity" min="1" max="10" value="5">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальне вікно для авторів -->
+    <div id="creditsModal" class="modal">
+        <div class="modal-content">
+            <button class="close-button" onclick="hideModal('credits')">&times;</button>
+            <h2 class="modal-title">Автори</h2>
+            <div class="credits-content">
+                <div class="developer-card">
+                    <div class="developer-avatar">
+                        <div class="avatar-circle">
+                            <img src="https://cdn.discordapp.com/avatars/943848112705904701/6b9dfab6dd6738dcf2f03e89d4ee842c.webp?size=600" 
+                                 alt="megymin avatar" 
+                                 class="avatar-image">
+                        </div>
+                    </div>
+                    <div class="developer-info">
+                        <h3 class="developer-name">megymin</h3>
+                        <p class="developer-role">Game Developer & Designer</p>
+                    </div>
+                    <div class="social-links">
+                        <a href="https://discord.com/users/megymin_xz" target="_blank" class="social-link discord">
+                            <svg viewBox="0 0 24 24" width="24" height="24">
+                                <path fill="currentColor" d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515a.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0a12.64 12.64 0 0 0-.617-1.25a.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057a19.9 19.9 0 0 0 5.993 3.03a.078.078 0 0 0 .084-.028a14.09 14.09 0 0 0 1.226-1.994a.076.076 0 0 0-.041-.106a13.107 13.107 0 0 1-1.872-.892a.077.077 0 0 1-.008-.128a10.2 10.2 0 0 0 .372-.292a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127a12.299 12.299 0 0 1-1.873.892a.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028a19.839 19.839 0 0 0 6.002-3.03a.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419c0-1.333.956-2.419 2.157-2.419c1.21 0 2.176 1.096 2.157 2.42c0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419c0-1.333.955-2.419 2.157-2.419c1.21 0 2.176 1.096 2.157 2.42c0 1.333-.946 2.418-2.157 2.418z"/>
+                            </svg>
+                        </a>
+                        <a href="https://github.com/gerberaa" target="_blank" class="social-link github">
+                            <svg viewBox="0 0 24 24" width="24" height="24">
+                                <path fill="currentColor" d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385c.6.105.825-.255.825-.57c0-.285-.015-1.23-.015-2.235c-3.015.555-3.795-.735-4.035-1.41c-.135-.345-.72-1.41-1.23-1.695c-.42-.225-1.02-.78-.015-.795c.945-.015 1.62.87 1.845 1.23c1.08 1.815 2.805 1.305 3.495.99c.105-.78.42-1.305.765-1.605c-2.67-.3-5.46-1.335-5.46-5.925c0-1.305.465-2.385 1.23-3.225c-.12-.3-.54-1.53.12-3.18c0 0 1.005-.315 3.3 1.23c.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23c.66 1.65.24 2.88.12 3.18c.765.84 1.23 1.905 1.23 3.225c0 4.605-2.805 5.625-5.475 5.925c.435.375.81 1.095.81 2.22c0 1.605-.015 2.895-.015 3.3c0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="project-info">
+                    <div class="info-section">
+                        <h3>🎮 Про проект</h3>
+                        <p>Irys Crystal - це браузерна гра для тренування точності та швидкості реакції. Розроблена з використанням сучасних веб-технологій та з урахуванням потреб користувачів.</p>
+                    </div>
+
+                    <div class="info-section">
+                        <h3>🛠️ Технології</h3>
+                        <div class="tech-stack">
+                            <span class="tech-tag">HTML5</span>
+                            <span class="tech-tag">CSS3</span>
+                            <span class="tech-tag">JavaScript</span>
+                            <span class="tech-tag">Node.js</span>
+                        </div>
+                    </div>
+
+                    <div class="info-section">
+                        <h3>📊 Версія</h3>
+                        <div class="version-info">
+                            <span class="version-number">1.0.0</span>
+                            <span class="version-date">Січень 2024</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="copyright">
+                    <p>© 2025 Irys Crystal. Всі права захищені.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="user-info">
+        <span>Код: <span class="code" id="userCode">...</span></span>
+        <span id="userNickname"></span>
+        <button onclick="logout()">Вийти</button>
+    </div>
+
+    <!-- Модальне вікно для навчання -->
+    <div id="tutorialModal" class="tutorial-modal">
+        <div class="modal-content">
+            <button class="tutorial-skip" onclick="skipTutorial()">Пропустити</button>
+            <div class="tutorial-steps">
+                <!-- Крок 1 -->
+                <div class="tutorial-step active">
+                    <h2 class="tutorial-title">Ласкаво просимо до Irys Crystal!</h2>
+                    <p class="tutorial-description">
+                        Це гра на точність та швидкість реакції. Ваша мета - збирати кристали, що падають, 
+                        клікаючи по них до того, як вони досягнуть нижньої частини екрану.
+                    </p>
+                    <div class="crystal-demo">
+                        <div class="demo-crystal"></div>
+                    </div>
+                </div>
+
+                <!-- Крок 2 -->
+                <div class="tutorial-step">
+                    <h2 class="tutorial-title">Типи кристалів</h2>
+                    <p class="tutorial-description">
+                        У грі є два типи кристалів:<br>
+                        1. Звичайні - падають повільно (3 секунди)<br>
+                        2. Швидкі - падають швидше (1.5 секунди) і мають яскравіше світіння
+                    </p>
+                    <div class="crystal-demo">
+                        <div class="demo-crystal"></div>
+                        <div class="demo-crystal fast"></div>
+                    </div>
+                </div>
+
+                <!-- Крок 3 -->
+                <div class="tutorial-step">
+                    <h2 class="tutorial-title">Система очок</h2>
+                    <p class="tutorial-description">
+                        За кожен успішно зібраний кристал ви отримуєте 100 очок.<br>
+                        Пропущені кристали знижують вашу точність.<br>
+                        Гра закінчується, якщо ви пропустите 10 кристалів.
+                    </p>
+                </div>
+
+                <!-- Крок 4 -->
+                <div class="tutorial-step">
+                    <h2 class="tutorial-title">Підказки</h2>
+                    <p class="tutorial-description">
+                        - Слідкуйте за швидкими кристалами - вони з'являються з шансом 30%<br>
+                        - Намагайтеся тримати курсор в центрі екрану<br>
+                        - Концентруйтеся на точності, а не на швидкості
+                    </p>
+                </div>
+
+                <!-- Крок 5 -->
+                <div class="tutorial-step">
+                    <h2 class="tutorial-title">Готові почати?</h2>
+                    <p class="tutorial-description">
+                        Тепер ви знаєте все необхідне для гри!<br>
+                        Натисніть "Почати гру", щоб розпочати.
+                    </p>
+                    <button class="menu-button start" onclick="finishTutorial()">
+                        <i class="fas fa-play"></i>
+                        <span>Почати гру</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="tutorial-navigation">
+                <button class="tutorial-button tutorial-prev" onclick="prevStep()">
+                    <i class="fas fa-arrow-left"></i>
+                    <span>Назад</span>
+                </button>
+                <div class="tutorial-progress">
+                    <div class="progress-dot active"></div>
+                    <div class="progress-dot"></div>
+                    <div class="progress-dot"></div>
+                    <div class="progress-dot"></div>
+                    <div class="progress-dot"></div>
+                </div>
+                <button class="tutorial-button tutorial-next" onclick="nextStep()">
+                    <span>Далі</span>
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальне вікно для введення нікнейму -->
+    <div id="nicknameModal" class="nickname-modal">
+        <div class="nickname-content">
+            <h2 class="modal-title">Введіть ваш Discord нік</h2>
+            <input type="text" id="nicknameInput" class="nickname-input" placeholder="Наприклад: @megymin_xz" maxlength="32">
+            <div class="nickname-buttons">
+                <button class="save-nickname" onclick="saveNickname()">Зберегти</button>
+                <button class="skip-nickname" onclick="skipNickname()">Пропустити</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Глобальні змінні для навчання
+        let currentStep = 1;
+        let totalSteps = 5;
+
+        // Функції для роботи з модальними вікнами
+        function showModal(type) {
+            const modal = document.getElementById(type + 'Modal');
+            if (modal) {
+                modal.style.display = 'flex';
+                document.body.style.overflow = 'hidden';
+            }
+        }
+
+        function hideModal(type) {
+            const modal = document.getElementById(type + 'Modal');
+            if (modal) {
+                modal.style.display = 'none';
+                document.body.style.overflow = '';
+            }
+        }
+
+        // Функція для показу навчального режиму
+        function showTutorial() {
+            console.log('Відкриваю навчання...');
+            const tutorialModal = document.getElementById('tutorialModal');
+            
+            if (!tutorialModal) {
+                console.error('Не знайдено елемент tutorialModal');
+                return;
+            }
+
+            // Показуємо модальне вікно
+            tutorialModal.style.display = 'flex';
+            document.body.classList.add('tutorial-open');
+            
+            // Ініціалізуємо перший крок
+            currentStep = 1;
+            totalSteps = document.querySelectorAll('.tutorial-step').length;
+            console.log(`Всього кроків: ${totalSteps}`);
+            
+            // Оновлюємо відображення кроків
+            updateStep();
+
+            // Додаємо обробник для запобігання прокрутки на мобільних
+            tutorialModal.addEventListener('touchmove', function(e) {
+                const content = tutorialModal.querySelector('.modal-content');
+                const isScrollable = content.scrollHeight > content.clientHeight;
+                const isTop = content.scrollTop === 0;
+                const isBottom = content.scrollTop + content.clientHeight === content.scrollHeight;
+
+                if (!isScrollable || 
+                    (isTop && e.touches[0].clientY > e.touches[0].screenY) ||
+                    (isBottom && e.touches[0].clientY < e.touches[0].screenY)) {
+                    e.preventDefault();
+                }
+            }, { passive: false });
+        }
+
+        // Функція для закриття навчального режиму
+        function skipTutorial() {
+            const tutorialModal = document.getElementById('tutorialModal');
+            if (tutorialModal) {
+                tutorialModal.style.display = 'none';
+                document.body.classList.remove('tutorial-open');
+            }
+        }
+
+        // Функція для оновлення кроків
+        function updateStep() {
+            console.log(`Оновлюю крок: ${currentStep}`);
+            const steps = document.querySelectorAll('.tutorial-step');
+            const dots = document.querySelectorAll('.progress-dot');
+            
+            steps.forEach((step, index) => {
+                if (index + 1 === currentStep) {
+                    step.style.display = 'block';
+                    setTimeout(() => {
+                        step.classList.add('active');
+                        // Прокручуємо до початку кроку на мобільних
+                        if (window.innerWidth <= 768) {
+                            const content = document.querySelector('.modal-content');
+                            if (content) {
+                                content.scrollTop = 0;
+                            }
+                        }
+                    }, 50);
+                } else {
+                    step.classList.remove('active');
+                    step.style.display = 'none';
+                }
+            });
+            
+            dots.forEach((dot, index) => {
+                dot.classList.toggle('active', index + 1 <= currentStep);
+            });
+
+            const prevButton = document.querySelector('.tutorial-prev');
+            const nextButton = document.querySelector('.tutorial-next');
+            
+            if (prevButton) {
+                prevButton.style.visibility = currentStep === 1 ? 'hidden' : 'visible';
+            }
+            if (nextButton) {
+                nextButton.style.visibility = currentStep === totalSteps ? 'hidden' : 'visible';
+            }
+        }
+
+        // Функція для переходу до наступного кроку
+        function nextStep() {
+            if (currentStep < totalSteps) {
+                currentStep++;
+                updateStep();
+            }
+        }
+
+        // Функція для переходу до попереднього кроку
+        function prevStep() {
+            if (currentStep > 1) {
+                currentStep--;
+                updateStep();
+            }
+        }
+
+        // Функція для завершення навчання
+        function finishTutorial() {
+            skipTutorial();
+            startGame();
+        }
+
+        function startGame() {
+            const gameCode = localStorage.getItem('gameCode');
+            if (!gameCode) {
+                alert('Помилка: код доступу не знайдено');
+                window.location.href = 'index.html';
+                return;
+            }
+            window.location.href = 'game.html';
+        }
+
+        // Функція для перевірки та показу вікна нікнейму
+        function checkAndShowNickname() {
+            const nickname = localStorage.getItem('userNickname');
+            if (!nickname) {
+                console.log('Нікнейм відсутній, показую вікно введення');
+                showNicknameModal();
+            } else {
+                console.log('Нікнейм знайдено:', nickname);
+                document.getElementById('userNickname').textContent = nickname;
+            }
+        }
+
+        // Функція для показу модального вікна нікнейму
+        function showNicknameModal() {
+            console.log('Відкриваю вікно введення нікнейму');
+            const modal = document.getElementById('nicknameModal');
+            if (modal) {
+                modal.style.display = 'flex';
+                document.body.style.overflow = 'hidden';
+                
+                // Фокусуємося на полі введення
+                const input = document.getElementById('nicknameInput');
+                if (input) {
+                    input.focus();
+                }
+            }
+        }
+
+        // Функція для збереження нікнейму
+        function saveNickname() {
+            const input = document.getElementById('nicknameInput');
+            const nickname = input.value.trim();
+            
+            if (nickname) {
+                console.log('Зберігаю нікнейм:', nickname);
+                localStorage.setItem('userNickname', nickname);
+                document.getElementById('userNickname').textContent = nickname;
+                
+                // Закриваємо модальне вікно
+                const modal = document.getElementById('nicknameModal');
+                if (modal) {
+                    modal.style.display = 'none';
+                    document.body.style.overflow = '';
+                }
+
+                // Оновлюємо нікнейм в базі даних
+                const gameCode = localStorage.getItem('gameCode');
+                if (gameCode) {
+                    fetch('/api/codes')
+                        .then(response => response.json())
+                        .then(data => {
+                            const codeData = data.codes.find(c => c.code === gameCode);
+                            if (codeData && codeData.players) {
+                                const playerIndex = codeData.players.length - 1;
+                                const player = codeData.players[playerIndex];
+                                player.nickname = nickname;
+                                
+                                fetch('/api/codes', {
+                                    method: 'POST',
+                                    headers: {
+                                        'Content-Type': 'application/json',
+                                    },
+                                    body: JSON.stringify(data)
+                                });
+                            }
+                        });
+                }
+            }
+        }
+
+        // Функція для генерації випадкового нікнейму
+        function skipNickname() {
+            const randomNick = 'Player_' + Math.floor(Math.random() * 10000);
+            document.getElementById('nicknameInput').value = randomNick;
+            saveNickname();
+        }
+
+        // Ініціалізація при завантаженні сторінки
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('Сторінка завантажена, перевіряю код доступу...');
+            
+            // Перевіряємо наявність коду доступу
+            const gameCode = localStorage.getItem('gameCode');
+            if (!gameCode) {
+                console.log('Код доступу відсутній, перенаправляю на головну');
+                window.location.href = 'index.html';
+                return;
+            }
+
+            // Показуємо код
+            document.getElementById('userCode').textContent = gameCode;
+
+            // Перевіряємо наявність нікнейму
+            checkAndShowNickname();
+
+            console.log('Ініціалізація завершена');
+        });
+
+        // Функція для виходу
+        function logout() {
+            localStorage.removeItem('gameCode');
+            localStorage.removeItem('userNickname');
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+</html> 

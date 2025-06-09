@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geaim - Гра</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: url('images/fongeaim.png') no-repeat center center fixed;
+            background-size: cover;
+            font-family: Arial, sans-serif;
+            color: rgb(255, 255, 255);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        #game-container {
+            width: calc(100vh * 9/16);
+            max-width: 100vw;
+            margin: 0 auto;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+        #score-display {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 24px;
+            color: #4CAF50;
+            text-shadow: 0 0 10px rgba(76, 175, 80, 0.5);
+            z-index: 100;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 10px 20px;
+            border-radius: 20px;
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        #timer {
+            color: #ff7675;
+            font-weight: bold;
+        }
+
+        .crystal {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            cursor: pointer;
+            transition: transform 0.1s ease, filter 0.3s ease;
+            filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.5));
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            will-change: transform;
+        }
+
+        .crystal:active {
+            transform: scale(0.9);
+        }
+
+        .crystal.clicked {
+            animation: pop 0.3s ease-out;
+            pointer-events: none;
+        }
+
+        @keyframes glow {
+            0% { filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.5)); }
+            50% { filter: drop-shadow(0 0 15px rgba(255, 255, 255, 0.8)); }
+            100% { filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.5)); }
+        }
+
+        @keyframes pop {
+            0% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(2);
+                opacity: 0;
+            }
+        }
+
+        .score-popup {
+            position: absolute;
+            color: #4CAF50;
+            font-weight: bold;
+            pointer-events: none;
+            animation: float-up 1s ease-out;
+            opacity: 0;
+        }
+
+        @keyframes float-up {
+            0% {
+                transform: translateY(0);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+        }
+
+        #game-over {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .game-over-content {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .game-over-content h2 {
+            color: #4CAF50;
+            margin-bottom: 20px;
+        }
+
+        .game-over-stats {
+            margin: 20px 0;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .stat-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 10px;
+            border-radius: 10px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: #888;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            color: #4CAF50;
+            margin-top: 5px;
+        }
+
+        .game-over-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .game-over-buttons button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .retry-button {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .menu-button {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        @media (max-aspect-ratio: 9/16) {
+            #game-container {
+                width: 100vw;
+                height: calc(100vw * 16/9);
+                margin: auto 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <div id="score-display">
+            <span>Рахунок: <span id="score">0</span></span>
+            <span>Точність: <span id="accuracy">100</span>%</span>
+            <span>Час: <span id="timer">0:00</span></span>
+        </div>
+    </div>
+
+    <div id="game-over">
+        <div class="game-over-content">
+            <h2>Гра завершена!</h2>
+            <div class="game-over-stats">
+                <div class="stat-item">
+                    <div class="stat-label">Фінальний рахунок</div>
+                    <div class="stat-value" id="final-score">0</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Точність</div>
+                    <div class="stat-value" id="final-accuracy">0%</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Час гри</div>
+                    <div class="stat-value" id="play-time">0:00</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Кристалів зібрано</div>
+                    <div class="stat-value" id="crystals-collected">0</div>
+                </div>
+            </div>
+            <div class="game-over-buttons">
+                <button class="retry-button" onclick="restartGame()">Спробувати ще раз</button>
+                <button class="menu-button" onclick="backToMenu()">Повернутися в меню</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let score = 0;
+        let hits = 0;
+        let misses = 0;
+        let gameStartTime;
+        let gameActive = false;
+        let crystalsSpawned = 0;
+        let crystalsCollected = 0;
+        let gameTimeLeft = 0;
+        let gameTimeTotal = 20; // За замовчуванням
+        let timerInterval;
+        
+        const gameContainer = document.getElementById('game-container');
+        const scoreDisplay = document.getElementById('score');
+        const accuracyDisplay = document.getElementById('accuracy');
+        
+        const crystalColors = [
+            '#ff7675', // червоний
+            '#74b9ff', // блакитний
+            '#55efc4', // бірюзовий
+            '#a29bfe', // фіолетовий
+            '#ffeaa7', // жовтий
+        ];
+
+        function startGame() {
+            // Перевіряємо наявність нікнейму
+            const nickname = localStorage.getItem('userNickname');
+            if (!nickname) {
+                alert('Будь ласка, вкажіть свій Discord нікнейм перед початком гри');
+                window.location.href = 'game-menu.html';
+                return;
+            }
+
+            // Отримуємо час гри з коду
+            fetch('/api/codes')
+                .then(response => response.json())
+                .then(data => {
+                    const gameCode = localStorage.getItem('gameCode');
+                    const codeData = data.codes.find(c => c.code === gameCode);
+                    if (codeData) {
+                        gameTimeTotal = codeData.gameTime || 20;
+                        gameTimeLeft = gameTimeTotal;
+                        initializeGame();
+                    }
+                });
+        }
+
+        function initializeGame() {
+            score = 0;
+            hits = 0;
+            misses = 0;
+            crystalsSpawned = 0;
+            crystalsCollected = 0;
+            gameActive = true;
+            gameStartTime = Date.now();
+            updateScore();
+            updateTimer();
+            spawnCrystal();
+            document.getElementById('game-over').style.display = 'none';
+
+            // Запускаємо таймер
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                gameTimeLeft--;
+                updateTimer();
+                if (gameTimeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    gameActive = false;
+                    showGameOver();
+                }
+            }, 1000);
+        }
+
+        function spawnCrystal() {
+            if (!gameActive) return;
+
+            const crystal = document.createElement('div');
+            crystal.className = 'crystal';
+            
+            // Випадкове положення
+            const containerRect = gameContainer.getBoundingClientRect();
+            const size = 40;
+            const x = Math.random() * (containerRect.width - size);
+            crystal.style.left = x + 'px';
+            crystal.style.top = '-50px';
+
+            // Випадковий колір
+            const color = crystalColors[Math.floor(Math.random() * crystalColors.length)];
+            
+            // SVG кристал
+            crystal.innerHTML = `
+                <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+                    <path d="M20 0L40 15L20 30L0 15L20 0Z" fill="${color}"/>
+                    <path d="M20 30L40 15L35 40H5L0 15L20 30Z" fill="${color}" fill-opacity="0.7"/>
+                </svg>
+            `;
+
+            crystal.addEventListener('click', () => {
+                if (!crystal.classList.contains('clicked')) {
+                    collectCrystal(crystal, x + size/2, parseFloat(crystal.style.top) + size/2);
+                }
+            });
+
+            gameContainer.appendChild(crystal);
+            crystalsSpawned++;
+
+            // Визначаємо, чи буде кристал швидким (30% шанс)
+            const isFast = Math.random() < 0.3;
+            const duration = isFast ? 1500 : 3000; // 1.5 секунди для швидких, 3 секунди для звичайних
+            
+            // Додаємо візуальне відображення для швидких кристалів
+            if (isFast) {
+                crystal.style.filter = 'brightness(1.5) saturate(1.5)';
+                crystal.style.transform = 'scale(0.85)';
+                // Додаємо ефект "хвоста" для швидких кристалів
+                const trail = document.createElement('div');
+                trail.style.position = 'absolute';
+                trail.style.left = '0';
+                trail.style.right = '0';
+                trail.style.top = '0';
+                trail.style.bottom = '-20px';
+                trail.style.background = `linear-gradient(to top, ${color}00, ${color}44)`;
+                trail.style.zIndex = '-1';
+                crystal.appendChild(trail);
+            }
+
+            // Анімація падіння
+            const startTime = Date.now();
+            
+            function fall() {
+                const elapsed = Date.now() - startTime;
+                const progress = elapsed / duration;
+                
+                if (progress < 1 && gameActive) {
+                    const newY = progress * (containerRect.height + size);
+                    crystal.style.top = newY + 'px';
+                    
+                    // Додаємо ефект погойдування для звичайних кристалів
+                    if (!isFast) {
+                        const swayAmount = Math.sin(elapsed / 300) * 15;
+                        crystal.style.transform = `translateX(${swayAmount}px)`;
+                    }
+                    
+                    requestAnimationFrame(fall);
+                } else if (progress >= 1 && gameActive) {
+                    if (gameContainer.contains(crystal)) {
+                        crystal.remove();
+                        misses++;
+                        updateScore();
+                        checkGameOver();
+                    }
+                }
+            }
+
+            requestAnimationFrame(fall);
+
+            // Спавн наступного кристала
+            const nextSpawnTime = 800 + Math.random() * 500;
+            setTimeout(() => {
+                if (gameActive) {
+                    spawnCrystal();
+                }
+            }, nextSpawnTime);
+        }
+
+        // Визначаємо, чи це мобільний пристрій
+        const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+        
+        function collectCrystal(crystal, x, y) {
+            // Для ПК перевіряємо, чи це перше натискання
+            if (!isMobile && crystal.dataset.clicked) {
+                return;
+            }
+
+            if (!isMobile) {
+                crystal.dataset.clicked = 'true';
+            }
+
+            crystal.classList.add('clicked');
+            crystalsCollected++;
+            hits++;
+            score += 100;
+            updateScore();
+            
+            // Створюємо спливаючий текст з очками
+            const popup = document.createElement('div');
+            popup.className = 'score-popup';
+            popup.textContent = '+100';
+            popup.style.left = x + 'px';
+            popup.style.top = y + 'px';
+            gameContainer.appendChild(popup);
+            
+            // Зберігаємо прогрес в реальному часі
+            saveProgress();
+            
+            setTimeout(() => {
+                crystal.remove();
+                popup.remove();
+            }, 300);
+
+            checkGameOver();
+        }
+
+        function saveProgress() {
+            const gameCode = localStorage.getItem('gameCode');
+            if (!gameCode) return;
+
+            fetch('/api/codes')
+                .then(response => response.json())
+                .then(data => {
+                    const codeData = data.codes.find(c => c.code === gameCode);
+                    if (codeData && codeData.players) {
+                        const playerIndex = codeData.players.length - 1;
+                        const player = codeData.players[playerIndex];
+                        
+                        // Оновлюємо поточний прогрес
+                        const currentProgress = {
+                            inProgress: true,
+                            score: score,
+                            accuracy: hits === 0 ? 0 : Math.round((hits / (hits + misses)) * 100),
+                            timeLeft: gameTimeLeft,
+                            crystalsCollected: crystalsCollected,
+                            lastUpdate: new Date().toISOString()
+                        };
+
+                        // Якщо немає поточного прогресу, створюємо його
+                        if (!player.currentProgress) {
+                            player.currentProgress = currentProgress;
+                        } else {
+                            // Оновлюємо існуючий прогрес
+                            Object.assign(player.currentProgress, currentProgress);
+                        }
+
+                        // Оновлюємо час останньої активності
+                        player.lastActive = new Date().toISOString();
+                        
+                        // Зберігаємо оновлені дані
+                        fetch('/api/codes', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify(data)
+                        });
+                    }
+                })
+                .catch(error => console.error('Error saving progress:', error));
+        }
+
+        function updateScore() {
+            scoreDisplay.textContent = score;
+            const accuracy = hits === 0 ? 0 : Math.round((hits / (hits + misses)) * 100);
+            accuracyDisplay.textContent = accuracy;
+        }
+
+        function checkGameOver() {
+            if (misses >= 10 || gameTimeLeft <= 0) { // Гра закінчується після 10 промахів або коли час вийшов
+                gameActive = false;
+                clearInterval(timerInterval);
+                
+                // Зупиняємо всі падаючі кристали
+                const allCrystals = document.querySelectorAll('.crystal');
+                allCrystals.forEach(crystal => {
+                    // Зупиняємо анімацію падіння
+                    const currentTop = window.getComputedStyle(crystal).top;
+                    crystal.style.top = currentTop;
+                    crystal.style.pointerEvents = 'none';
+                });
+                
+                // Показуємо вікно завершення гри
+                showGameOver();
+            }
+        }
+
+        function updateTimer() {
+            const minutes = Math.floor(gameTimeLeft / 60);
+            const seconds = gameTimeLeft % 60;
+            document.getElementById('timer').textContent = 
+                `${minutes}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        function showGameOver() {
+            const playTime = Math.round((Date.now() - gameStartTime) / 1000);
+            const accuracy = hits === 0 ? 0 : Math.round((hits / (hits + misses)) * 100);
+            
+            document.getElementById('final-score').textContent = score;
+            document.getElementById('final-accuracy').textContent = accuracy + '%';
+            document.getElementById('play-time').textContent = formatTime(playTime);
+            document.getElementById('crystals-collected').textContent = crystalsCollected;
+            
+            document.getElementById('game-over').style.display = 'flex';
+
+            // Очищаємо поточний прогрес і зберігаємо фінальний результат
+            clearProgress(() => {
+                saveGameResult(score, accuracy, playTime);
+            });
+        }
+
+        function clearProgress(callback) {
+            const gameCode = localStorage.getItem('gameCode');
+            if (!gameCode) {
+                if (callback) callback();
+                return;
+            }
+
+            fetch('/api/codes')
+                .then(response => response.json())
+                .then(data => {
+                    const codeData = data.codes.find(c => c.code === gameCode);
+                    if (codeData && codeData.players) {
+                        const playerIndex = codeData.players.length - 1;
+                        const player = codeData.players[playerIndex];
+                        
+                        // Видаляємо поточний прогрес
+                        if (player.currentProgress) {
+                            delete player.currentProgress;
+                            
+                            // Зберігаємо оновлені дані
+                            fetch('/api/codes', {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                },
+                                body: JSON.stringify(data)
+                            })
+                            .then(() => {
+                                if (callback) callback();
+                            });
+                        } else {
+                            if (callback) callback();
+                        }
+                    } else {
+                        if (callback) callback();
+                    }
+                })
+                .catch(error => {
+                    console.error('Error clearing progress:', error);
+                    if (callback) callback();
+                });
+        }
+
+        function formatTime(seconds) {
+            const minutes = Math.floor(seconds / 60);
+            const remainingSeconds = seconds % 60;
+            return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`;
+        }
+
+        function saveGameResult(score, accuracy, playTime) {
+            const gameCode = localStorage.getItem('gameCode');
+            if (!gameCode) return;
+
+            fetch('/api/codes')
+                .then(response => response.json())
+                .then(data => {
+                    const codeData = data.codes.find(c => c.code === gameCode);
+                    if (codeData && codeData.players) {
+                        const currentNickname = localStorage.getItem('userNickname');
+                        const player = codeData.players.find(p => p.nickname === currentNickname);
+                        
+                        if (!player) return;
+
+                        // Перевіряємо ліміт ігор для гравця
+                        if (player.stats && player.stats.totalGames >= codeData.maxGamesPerPlayer) {
+                            console.error('Перевищено ліміт ігор для гравця');
+                            return;
+                        }
+                        
+                        // Додаємо результат гри
+                        const gameResult = {
+                            date: new Date().toISOString(),
+                            score: score,
+                            accuracy: accuracy,
+                            playTime: playTime,
+                            crystalsCollected: crystalsCollected
+                        };
+                        
+                        if (!player.gameResults) {
+                            player.gameResults = [];
+                        }
+                        player.gameResults.push(gameResult);
+                        player.lastActive = new Date().toISOString();
+                        
+                        // Оновлюємо статистику гравця
+                        if (!player.stats) {
+                            player.stats = {
+                                totalGames: 0,
+                                bestScore: 0,
+                                averageScore: 0,
+                                averageAccuracy: 0,
+                                totalPlayTime: 0
+                            };
+                        }
+                        
+                        const stats = player.stats;
+                        // Встановлюємо totalGames рівним фактичній кількості ігор
+                        stats.totalGames = player.gameResults.length;
+                        stats.bestScore = Math.max(stats.bestScore, score);
+                        
+                        // Рахуємо середні значення на основі всіх результатів
+                        const playerTotalScore = player.gameResults.reduce((sum, r) => sum + r.score, 0);
+                        const playerTotalAccuracy = player.gameResults.reduce((sum, r) => sum + r.accuracy, 0);
+                        
+                        stats.averageScore = Math.round(playerTotalScore / stats.totalGames);
+                        stats.averageAccuracy = Math.round(playerTotalAccuracy / stats.totalGames);
+                        stats.totalPlayTime += playTime;
+                        
+                        // Оновлюємо статистику коду
+                        if (!codeData.codeStats) {
+                            codeData.codeStats = {
+                                activePlayers: codeData.players.length,
+                                totalGames: 0,
+                                bestScore: 0,
+                                averageScore: 0,
+                                averageAccuracy: 0
+                            };
+                        }
+                        
+                        // Підраховуємо загальну статистику коду
+                        let totalGames = 0;
+                        let bestScore = 0;
+                        let allScores = [];
+                        let allAccuracies = [];
+                        
+                        codeData.players.forEach(p => {
+                            if (p.gameResults && Array.isArray(p.gameResults)) {
+                                totalGames += p.gameResults.length;
+                                p.gameResults.forEach(r => {
+                                    if (r.score !== undefined) {
+                                        allScores.push(r.score);
+                                        bestScore = Math.max(bestScore, r.score);
+                                    }
+                                    if (r.accuracy !== undefined) {
+                                        allAccuracies.push(r.accuracy);
+                                    }
+                                });
+                            }
+                        });
+                        
+                        codeData.codeStats.totalGames = totalGames;
+                        codeData.codeStats.bestScore = bestScore;
+                        
+                        // Рахуємо середні значення тільки якщо є результати
+                        if (allScores.length > 0) {
+                            const avgScore = allScores.reduce((a, b) => a + b, 0) / allScores.length;
+                            codeData.codeStats.averageScore = Math.round(avgScore);
+                        } else {
+                            codeData.codeStats.averageScore = 0;
+                        }
+                        
+                        if (allAccuracies.length > 0) {
+                            const avgAccuracy = allAccuracies.reduce((a, b) => a + b, 0) / allAccuracies.length;
+                            codeData.codeStats.averageAccuracy = Math.round(avgAccuracy);
+                        } else {
+                            codeData.codeStats.averageAccuracy = 0;
+                        }
+                        
+                        // Зберігаємо оновлені дані
+                        fetch('/api/codes', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify(data)
+                        });
+                    }
+                });
+        }
+
+        function restartGame() {
+            // Видаляємо всі кристали
+            const crystals = document.getElementsByClassName('crystal');
+            while (crystals.length > 0) {
+                crystals[0].remove();
+            }
+            
+            startGame();
+        }
+
+        function backToMenu() {
+            window.location.href = 'game-menu.html';
+        }
+
+        // Починаємо гру при завантаженні
+        startGame();
+    </script>
+</body>
+</html> 

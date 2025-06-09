@@ -1,0 +1,10 @@
+{
+  "admins": [
+    {
+      "username": "megymin",
+      "password": "401483",
+      "role": "admin",
+      "lastLogin": null
+    }
+  ]
+}
